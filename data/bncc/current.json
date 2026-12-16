@@ -4,7 +4,7 @@
   "source_release": "https://github.com/bncc-dev/bncc-dados/releases/tag/dados-2026.08",
   "data_license": "CC BY 4.0",
   "attribution": "bncc.dev (mantido pela Profy)",
-  "synchronized_at": "2026-11-15T14:09:22Z",
+  "synchronized_at": "2026-12-16T02:29:34Z",
   "files": [
     "dados/bncc-2018/educacao-infantil.json",
     "dados/bncc-2018/ensino-fundamental.json",
