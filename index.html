@@ -6,6 +6,37 @@
 <meta name="description" content="Ferramenta de apoio ao professor para elaboração de propostas de Plano Educacional Individualizado com apoio de IA.">
 <title>PEI Inteligente | Planejamento inclusivo</title>
 <style>
+[hidden]{display:none!important}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 85% 12%,#d49a4433,transparent 25%),linear-gradient(135deg,#103f36,#176b57 68%,#27836d)}
+.auth-card{width:min(100%,420px);background:#fff;border:1px solid #dce7e1;border-radius:22px;padding:32px;box-shadow:0 24px 70px #092a2340}
+.auth-logo{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#176b57;color:#fff;font-weight:900;font-size:18px}
+.auth-eyebrow{font-size:10px;letter-spacing:.13em;font-weight:800;color:#176b57;margin:18px 0 5px}
+.auth-card h1{font-size:27px;line-height:1.15;color:#172b28;margin:0 0 9px;letter-spacing:-.04em}
+.auth-description{font-size:13px;color:#647773;margin:0 0 22px}
+.auth-card label{display:block;font-size:12px;font-weight:750;margin:13px 0 5px;color:#344943}
+.auth-card input{width:100%;padding:12px;border:1px solid #d5e1db;border-radius:10px;background:#fbfdfc;font-size:14px}
+.auth-submit{width:100%;margin-top:18px;padding:13px}
+.auth-message{min-height:20px;font-size:12px;color:#b33d3d;margin:12px 0 0}
+.auth-message.success{color:#176b57}
+.auth-card>small{display:block;text-align:center;color:#647773;font-size:10px;margin-top:20px}
+.auth-nav-button{border:1px solid #dce7e1;background:#f2f7f4;color:#124d42;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.auth-dialog{border:0;border-radius:16px;padding:0;width:min(94vw,720px);max-height:85vh;box-shadow:0 20px 70px #0004}
+.auth-dialog::backdrop{background:#0b211dcc}
+.auth-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid #dce7e1}
+.auth-dialog-head h2{font-size:18px;margin:0;color:#124d42}
+.auth-dialog-body{padding:18px 20px;max-height:60vh;overflow:auto}
+.auth-admin-form{border-top:1px solid #dce7e1;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-admin-form label{display:block;font-size:11px;font-weight:750;margin-bottom:4px}
+.auth-admin-form input{width:100%;padding:9px;border:1px solid #d5e1db;border-radius:8px}
+.auth-admin-form .wide{grid-column:1/-1}
+.auth-user{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e5ece8}
+.auth-user strong{display:block;font-size:12px}.auth-user small{display:block;color:#647773;font-size:10px}
+.auth-user-actions{display:flex;gap:6px;flex-wrap:wrap}
+.auth-user-actions button{border:1px solid #dce7e1;background:#f4f8f5;border-radius:7px;padding:6px 8px;font-size:10px;cursor:pointer}
+.auth-user-actions .danger{color:#a42d2d}
+.auth-dialog-message{font-size:11px;min-height:18px;color:#a42d2d}
+@media(max-width:560px){.auth-card{padding:24px}.auth-admin-form{grid-template-columns:1fr}.auth-admin-form .wide{grid-column:auto}.auth-user{align-items:flex-start;flex-direction:column}}
+
 :root{--green:#176b57;--dark:#124d42;--mint:#eaf5f0;--paper:#f5f8f6;--ink:#172b28;--muted:#647773;--line:#dce7e1;--gold:#e7b85b}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}button,input,select,textarea{font:inherit}
 .top{background:#fff;border-bottom:1px solid var(--line);padding:12px max(20px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
@@ -35,6 +66,25 @@ footer{max-width:1200px;margin:auto;padding:0 20px 30px;color:var(--muted);font-
 </style>
 </head>
 <body>
+<section id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">PEI</div>
+    <p class="auth-eyebrow">PLANEJAMENTO EDUCACIONAL INCLUSIVO</p>
+    <h1>Acesso ao PEI Inteligente</h1>
+    <p class="auth-description">Entre com o e-mail e a senha fornecidos pelo administrador.</p>
+    <form id="authForm">
+      <label for="authEmail">E-mail</label>
+      <input id="authEmail" type="email" autocomplete="username" required placeholder="seuemail@exemplo.com">
+      <label for="authPassword">Senha</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Sua senha">
+      <button id="authSubmit" class="btn primary auth-submit" type="submit">Entrar</button>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+    </form>
+    <small>O acesso é restrito a usuários autorizados.</small>
+  </div>
+</section>
+<div id="peiApp" hidden>
+
 <header class="top"><div class="brand"><span class="mark">PEI</span><span>PEI Inteligente<small>PLANEJAMENTO EDUCACIONAL INCLUSIVO</small></span></div><nav><a href="#formulario">Preencher formulário</a><a href="#relatorio">Ver relatório</a></nav></header>
 <section class="hero"><div class="hero-inner"><div><div class="eyebrow">Educação inclusiva com intencionalidade</div><h1>Planejamento individualizado, com apoio da inteligência artificial.</h1><p>Organize observações pedagógicas, defina objetivos possíveis e receba uma proposta de PEI com estratégias, atividades adaptadas e formas de acompanhamento.</p></div><aside class="hero-note"><b>Uma ferramenta de apoio pedagógico</b>A IA sugere. O professor analisa, adapta e valida. Transforme informações sobre potencialidades, barreiras e objetivos em um planejamento claro, prático e revisável.</aside></div></section>
 <main><div class="mode-switch" role="group" aria-label="Forma de geração do PEI"><button class="mode-choice active" id="manualModeBtn" type="button" aria-pressed="true"><strong>✎ Preenchimento manual</strong><span>Preencha as informações pedagógicas no formulário.</span></button><button class="mode-choice" id="documentsModeBtn" type="button" aria-pressed="false"><strong>▤ Envio de documentos PDF</strong><span>Envie os documentos para análise e geração do PEI.</span></button></div><div class="layout">
@@ -94,4 +144,8 @@ footer{max-width:1200px;margin:auto;padding:0 20px 30px;color:var(--muted);font-
 <footer><span>PEI Inteligente · Projeto educacional em desenvolvimento.</span><span>Planejamento com respeito às singularidades e ao direito de aprender.</span></footer>
 <script src="https://unpkg.com/docx@9.15.3/dist/index.iife.js"></script>
 <script src="app.js?v=20261110-8"></script>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js?v=20261231-1"></script>
+<script src="auth.js?v=20261231-1"></script>
 </body></html>
