@@ -6,7 +6,7 @@ const INSTRUCTIONS = "Você é um assistente especializado em planejamento pedag
 function corsHeaders(origin, extraAllowedOrigin) {
   const headers = {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -29,6 +29,30 @@ function json(data, status, headers) {
       "X-Content-Type-Options": "nosniff"
     }, headers || {})
   });
+}
+
+
+async function validateSupabaseSession(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  if (!match) return { ok:false, status:401, message:"Faça login para utilizar o PEI Inteligente." };
+  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/$/, "");
+  const publicKey = env.SUPABASE_ANON_KEY || "";
+  if (!supabaseUrl || !publicKey) {
+    return { ok:false, status:503, message:"A autenticação da API ainda não foi configurada no Cloudflare Worker." };
+  }
+  try {
+    const response = await fetch(supabaseUrl + "/auth/v1/user", {
+      method:"GET",
+      headers:{ "apikey":publicKey, "Authorization":"Bearer " + match[1] }
+    });
+    if (!response.ok) return { ok:false, status:401, message:"Sessão inválida ou expirada. Entre novamente." };
+    const user = await response.json();
+    if (!user || !user.id) return { ok:false, status:401, message:"Não foi possível validar sua sessão." };
+    return { ok:true, user:user };
+  } catch (_) {
+    return { ok:false, status:503, message:"Não foi possível validar o acesso no Supabase. Tente novamente." };
+  }
 }
 
 function cleanData(input) {
@@ -677,6 +701,8 @@ export default {
     if (url.pathname !== "/gerar-pei" && url.pathname !== "/gerar-pei-documentos") return json({error:"Rota não encontrada."}, 404, headers);
     if (request.method !== "POST") return json({error:"Método não permitido."}, 405, headers);
     if (origin && !headers["Access-Control-Allow-Origin"]) return json({error:"Origem não autorizada."}, 403, headers);
+    const session = await validateSupabaseSession(request, env);
+    if (!session.ok) return json({error:session.message}, session.status, headers);
     if (url.pathname === "/gerar-pei-documentos") {
       return handleDocumentGeneration(request, env, headers);
     }
