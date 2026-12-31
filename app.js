@@ -223,7 +223,8 @@
     generateBtn.disabled = true; generateBtn.textContent = "Gerando proposta...";
     setStatus("A IA está organizando as informações. Aguarde a resposta.","");
     try {
-      const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:data})});
+      const accessToken = await window.PEI_AUTH.getAccessToken();
+      const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({data:data})});
       const result = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(result.error || "Não foi possível gerar o relatório.");
       if (!result.pei || typeof result.pei !== "string") throw new Error("A resposta da IA veio em formato inesperado.");
@@ -282,7 +283,8 @@
       const payload = new FormData();
       fields.forEach(function (item) { payload.append(item[0], item[1], item[1].name); });
       const endpoint = API_URL.replace("/gerar-pei", "/gerar-pei-documentos");
-      const response = await fetch(endpoint, {method:"POST", body:payload});
+      const accessToken = await window.PEI_AUTH.getAccessToken();
+      const response = await fetch(endpoint, {method:"POST", headers:{"Authorization":"Bearer "+accessToken}, body:payload});
       const result = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(result.error || "Não foi possível analisar os documentos.");
       if (!result.pei || typeof result.pei !== "string") throw new Error("A resposta da IA veio em formato inesperado.");
