@@ -34,9 +34,9 @@ function json(data, status, headers) {
 
 async function validateSupabaseSession(request, env) {
   const authorization = request.headers.get("Authorization") || "";
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) return { ok:false, status:401, message:"Faça login para utilizar o PEI Inteligente." };
-  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/$/, "");
+  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\/$/, "");
   const publicKey = env.SUPABASE_ANON_KEY || "";
   if (!supabaseUrl || !publicKey) {
     return { ok:false, status:503, message:"A autenticação da API ainda não foi configurada no Cloudflare Worker." };
